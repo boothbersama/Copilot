@@ -1,1 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+  <title>Belanja Sembako Mingguan</title> 
+  
+  <style>
+  :root {
+    --green: #2f704d;
+    --text: #20372d;
+    --muted: #738078;
+    --line: #dde5df;
+    --background: #f6f8f5;
+  }
 
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background: var(--background);
+    font-family: Arial, sans-serif;
+  }
+
+  .container {
+    width: min(960px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 36px 0;
+  }
+
+  .daftar-produk {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 650px) {
+    .daftar-produk {
+      grid-template-columns: 1fr;
+    }
+  }
+                                  </style>
+</head>
+<body>
+  <main>
+    <h1>Belanja Sembako Mingguan</h1>
+    <p>Pilih 10 kebutuhan pokok dan tentukan jumlah serta satuannya.</p>
+
+<section class="daftar-produk">
+  <label><input type="checkbox"> Beras
+    <input type="number" value="5" min="0">
+    <select><option>kg</option><option>lt</option><option>pcs</option></select>
+  </label>
+
+  <label><input type="checkbox"> Minyak goreng
+    <input type="number" value="2" min="0">
+    <select><option>lt</option><option>kg</option><option>pcs</option></select>
+  </label>
+
+  <label><input type="checkbox"> Gula pasir
+    <input type="number" value="3" min="0">
+    <select><option>kg</option><option>lt</option><option>pcs</option></select>
+  </label>
+
+  <label><input type="checkbox"> Telur
+    <input type="number" value="2" min="0">
+    <select><option>kg</option><option>pcs</option><option>lt</option></select>
+  </label>
+
+  <label><input type="checkbox"> Tepung terigu
+    <input type="number" value="2" min="0">
+    <select><option>kg</option><option>lt</option><option>pcs</option></select>
+  </label>
+
+  <label><input type="checkbox"> Mi instan
+    <input type="number" value="10" min="0">
+    <select><option>pcs</option><option>kg</option><option>lt</option></select>
+  </label>
+
+  <label><input type="checkbox"> Kopi
+    <input type="number" value="10" min="0">
+    <select><option>pcs</option><option>kg</option><option>lt</option></select>
+  </label>
+
+  <label><input type="checkbox"> Teh
+    <input type="number" value="1" min="0">
+    <select><option>pcs</option><option>kg</option><option>lt</option></select>
+  </label>
+
+  <label><input type="checkbox"> Susu
+    <input type="number" value="2" min="0">
+    <select><option>lt</option><option>pcs</option><option>kg</option></select>
+  </label>
+
+  <label><input type="checkbox"> Garam
+    <input type="number" value="1" min="0">
+    <select><option>kg</option><option>pcs</option><option>lt</option></select>
+  </label> 
+
+<section class="progress">
+  <strong>Progres belanja:</strong>
+  <span id="progressText">0 dari 10 selesai</span>
+  <progress id="progressBar" value="0" max="10"></progress>
+  <button type="button" id="resetButton">Reset checklist</button>
+  <button type="button" id="printButton">Cetak daftar</button>
+</section>
+  
+</section>
+    
+
+  </main> 
+  <script>
+  const checkboxes = document.querySelectorAll('.daftar-produk input[type="checkbox"]');
+
+  checkboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        checkbox.parentElement.style.background = '#edf5ef';
+      } else {
+        checkbox.parentElement.style.background = '';
+      }
+    });
+  });
+  </script> 
+  <script>
+  const storageKey = 'sembako-mingguan';
+  const items = [...document.querySelectorAll('.daftar-produk label')];
+
+  function updateProgress() {
+    const checked = items.filter(item =>
+      item.querySelector('input[type="checkbox"]').checked
+    ).length;
+
+    document.getElementById('progressText').textContent =
+      `${checked} dari ${items.length} selesai`;
+    document.getElementById('progressBar').value = checked;
+
+    items.forEach(item => {
+      item.style.background =
+        item.querySelector('input[type="checkbox"]').checked
+          ? '#edf5ef'
+          : '';
+    });
+
+    saveState();
+  }
+
+  function saveState() {
+    const state = items.map(item => ({
+      checked: item.querySelector('input[type="checkbox"]').checked,
+      amount: item.querySelector('input[type="number"]').value,
+      unit: item.querySelector('select').value
+    }));
+
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  }
+
+  function restoreState() {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+
+    items.forEach((item, index) => {
+      if (!saved[index]) return;
+
+      item.querySelector('input[type="checkbox"]').checked =
+        saved[index].checked;
+      item.querySelector('input[type="number"]').value =
+        saved[index].amount;
+      item.querySelector('select').value =
+        saved[index].unit;
+    });
+
+    updateProgress();
+  }
+
+  items.forEach(item => {
+    item.addEventListener('input', updateProgress);
+  });
+
+  document.getElementById('resetButton').addEventListener('click', () => {
+    items.forEach(item => {
+      item.querySelector('input[type="checkbox"]').checked = false;
+    });
+    updateProgress();
+  });
+
+  document.getElementById('printButton').addEventListener('click', () => {
+    window.print();
+  });
+
+  restoreState();
+      </script>
+</body>
+</html>
